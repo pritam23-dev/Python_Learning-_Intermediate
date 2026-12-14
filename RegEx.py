@@ -188,3 +188,70 @@
 # print(phones_h)
 
 
+
+# # re.compile() হলো একটি ফাংশন
+# import re 
+
+# # ১. প্যাটার্ন কম্পাইল করা (এখানে 'pattern' হলো একটি compiled object)
+# pattern = re.compile(r"\d+")
+
+# # ২. এখন এই compiled object দিয়ে বারবার কাজ করা যাবে
+# text_1 = "আমার কাছে ৫০০ টাকা আছে।"
+# text_2 = "আমার রোল নাম্বার ০১ এবং বয়স ২০।"
+
+# print(pattern.findall(text_1))
+# print(pattern.findall(text_2))
+
+
+# flags 💫
+
+# # re.IGNORECASE বা re.I
+# import re
+# text = "Python is great. I love PYTHON and python!"
+# pattern = re.compile(r"python", re.I)
+# print(pattern.findall(text))
+
+
+# # re.MULTILINE বা re.M
+# import re
+# text = '''Apple is red
+# Banana is yellow
+# Abvocado is green'''
+# # 'A' দিয়ে শুরু হওয়া লাইনগুলো খোঁজা
+# pattern = re.compile(r"A\w+", re.M)     # (re.M না দিলে শুধু ['Apple'] আসত)
+# print(pattern.findall(text))
+
+
+# # re.DOTALL বা re.S
+# import re
+
+# html_text = "<div>Hello\nWorld</div>"
+
+# # সাধারণত .* নিউলাইন (\n) পার হতে পারে না, কিন্তু re.DOTALL দিলে পারে
+# pattern = re.compile(r"<div>(.*?)</div>", re.S)
+# print(pattern.findall(html_text))
+
+
+
+# # re.VERBOSE বা re.X
+# import re
+# # ফোন নম্বর খোঁজার জটিল প্যাটার্নকে ভেঙে লেখা
+# phone_pattern = re.compile(r'''
+#     (\+88)?       # দেশের কোড (ঐচ্ছিক)
+#     01[3-9]       # অপারেটর কোড (013 থেকে 019)
+#     \d{8}         # বাকি ৮টি ডিজিট
+# ''', re.VERBOSE)
+# match = phone_pattern.search("আমার নম্বর +8801712345678")
+# print(match.group())  # আউটপুট: +8801712345678
+
+
+# # চাইলে পাইপ সিম্বল | (Bitwise OR) ব্যবহার করে একসাথে একাধিক ফ্ল্যাগ যুক্ত 
+# import re
+
+# text = "START\nhello world\nEND"
+
+# # এখানে IGNORECASE এবং DOTALL দুটি ফ্ল্যাগই একসাথে কাজ করবে
+# pattern = re.compile(r"start(.*?)end", re.IGNORECASE | re.DOTALL)
+# print(pattern.findall(text))
+
+
