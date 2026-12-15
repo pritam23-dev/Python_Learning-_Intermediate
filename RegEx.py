@@ -21,7 +21,20 @@
 # # groups() সব group একসাথে একটা tuple-এ দেয়।
 
 
+# Anchor	ডিফল্ট আচরণ (Single-line)	         re.MULTILINE ফ্ল্যাগ থাকলে
+# ^	        স্ট্রিংয়ের একদম শুরু	                     প্রতিটি লাইনের শুরু
+# $	        স্ট্রিংয়ের একদম শেষ(বা শেষের \n-এর আগে)	      প্রতিটি লাইনের শেষ
+# \A	    স্ট্রিংয়ের একদম শুরু	                      স্ট্রিংয়ের একদম শুরু (পরিবর্তন হয় না)
+# \Z	    স্ট্রিংয়ের একদম শেষ	                         স্ট্রিংয়ের একদম শেষ (পরিবর্তন হয় না)
+# ছোট হাতের অক্ষর (\d, \w, \s) যা ম্যাচ করে, বড় হাতের অক্ষর (\D, \W, \S) ঠিক তার উল্টোটা ম্যাচ করে।
 
+
+
+
+
+
+
+# BASIC ⬇️
 
 # import re 
 # text = "আমার 01612345678, বন্ধুর 01789012345, gf 01612345, email: pritommalo@gmail.com"
@@ -188,8 +201,9 @@
 # print(phones_h)
 
 
+# INTERMEDIATE ⬇️
 
-# # re.compile() হলো একটি ফাংশন
+# 1. re.compile() হলো একটি ফাংশন 💫
 # import re 
 
 # # ১. প্যাটার্ন কম্পাইল করা (এখানে 'pattern' হলো একটি compiled object)
@@ -203,7 +217,7 @@
 # print(pattern.findall(text_2))
 
 
-# flags 💫
+# 2. flags 💫
 
 # # re.IGNORECASE বা re.I
 # import re
@@ -254,4 +268,210 @@
 # pattern = re.compile(r"start(.*?)end", re.IGNORECASE | re.DOTALL)
 # print(pattern.findall(text))
 
+
+
+# 3. Named groups 💫. বেসিক সিনট্যাক্স (?P<name>pattern)
+# import re 
+
+# text = "Today's date is 2026-12-14"
+
+# # Named groups তৈরি করা হলো: year, month, এবং day
+# pattern = re.compile(r"(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})")
+# match = pattern.search(text)
+
+# if match:
+#     print(match.group('year'))
+#     print(match.group('month'))
+#     print(match.group('day'))
+
+
+#     # ২. সব গ্রুপকে একসাথে Python Dictionary হিসেবে পাওয়া
+#     print(match.groupdict())
+#     # match.groupdict() মেথডটি সবচেয়ে কাজের, কারণ dict = json
+
+#     # ৩. আগের মতো ইনডেক্স নম্বর দিয়েও অ্যাক্সেস করা যায়
+#     print(match.group())
+#     print(match.group(0))
+#     print(match.group(1))
+#     print(match.groups())
+
+
+# 8. Backreference 💫  , (?P=name) , \g<name> , \1
+# import re 
+
+# text = "hello hello world"
+# pattern = re.compile(r"(?P<word>\w+)\s+(?P=word)")
+
+# match = pattern.search(text)
+# if match:
+#     print("Repeated word:", match.group('word'))
+
+# text = "Date: 2026-12-14"
+# pattern = r"(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})"
+# # \g<name> ব্যবহার করে ফরম্যাট পরিবর্তন
+# new_text = re.sub(pattern, r"\g<day>/\g<month>/\g<year>", text)
+# print(new_text)
+
+
+# import re
+
+# html = "<h1>Hello World</h1>"
+
+# # এখানে (h[1-6]) হলো ১ নম্বর গ্রুপ, তাই শেষে \1 ব্যবহার করা হয়েছে
+# pattern = re.compile(r"<(h[1-6])>.*?</\1>")
+
+# match = pattern.search(html)
+# if match:
+#     print("Valid tag:", match.group(0))  # Output: Valid tag: <h1>Hello World</h1>
+
+
+
+# 4. Non-capturing group (?:...). 💫
+
+# import re
+
+# url = "https://example.com"
+# # (?:https?) অংশটি ম্যাচ করবে, কিন্তু ক্যাপচার করবে না
+
+# pattern = re.compile(r"(?:https?)://([\w.]+)")
+# match = pattern.search(url)
+
+# print(match.groups())       # Output: ('example.com',)
+# print(match.group(1))       # Output: example.com (সরাসরি ১ নম্বর গ্রুপেই মূল ডেটা পাওয়া গেল!)
+
+
+# # ক) OR অপারেটর (|) ব্যবহারের সময়
+# import re
+# text = "I have a cat and a dog"
+# # 'cat' অথবা 'dog' ম্যাচ করবে, কিন্তু আলাদা গ্রুপ বানাবে না
+# pattern = re.compile(r"I have a (?:cat|dog)")
+# print(pattern.findall(text))
+
+
+# # খ) কোয়ান্টিফায়ার (+, *, ?, {n}) ব্যবহারের সময়
+# import re
+# text = "ababab"
+
+# # 'ab' প্যাটার্নটি ৩ বার আছে কি না চেক করছে, ক্যাপচার না করেই
+# pattern = re.compile(r"(?:ab){3}")
+# print(pattern.search(text).group(0))
+
+# # গ) re.findall() এর ফলাফল পরিষ্কার রাখতে
+# import re
+# text = "apple pie, banana pie"
+# # সাধারণ গ্রুপ দিলে শুধু 'apple' ও 'banana' আসবে
+# print(re.findall(r"(apple|banana) pie", text))      # Output: ['apple', 'banana']
+# # Non-capturing গ্রুপ দিলে পুরো ম্যাচটি আসবে
+# print(re.findall(r"(?:apple|banana) pie", text))    # Output: ['apple pie', 'banana pie']
+
+
+
+# 5. Greedy আর non-greedy 💫
+
+# # Greedy Matching (ডিফল্ট আচরণ)  (লোভী) 
+# import re 
+# html = "<div>Hello</div><div>World</div>"
+# # এখানে .* একটি Greedy প্যাটার্ন
+# pattern = re.compile(r"<div>.*</div>")
+# match = pattern.search(html)
+# print(match.group(0))           # Output: <div>Hello</div><div>World</div>
+# print(pattern.findall(html))    # ['<div>Hello</div><div>World</div>']
+
+
+# # # Non-greedy বা Lazy Matching (অলস)
+# # যেকোনো কোয়ান্টিফায়ারের শেষে একটি প্রশ্নবোধক চিহ্ন ? বসালে সেটি Non-greedy হয়ে যায়। 
+# # এটি প্রথম যেখানে শর্ত পূরণ হয়, সেখানেই থেমে যায়।
+# import re
+# html = "<div>Hello</div><div>World</div>"
+# # এখানে .*? হলো Non-greedy প্যাটার্ন
+# pattern = re.compile(r"<div>.*?</div>")
+# match = pattern.search(html)
+# print(match.group(0))           # Output: <div>Hello</div>
+
+# # সবগুলো আলাদা আলাদা পেতে findall() ব্যবহার করলে:
+# print(pattern.findall(html))    # Output: ['<div>Hello</div>', '<div>World</div>']
+
+
+# # ধরুন একটি বাক্যে দুটি কোটেশন মার্কের ভেতরের কথা আলাদা করতে হবে:
+# import re
+# text = 'He said "Hello" and then she said "HI".'
+# # Greedy: প্রথম " থেকে একদম শেষের " পর্যন্ত নেবে
+# print(re.findall(r'".*"', text))        # Output: ['"Hello" and then she said "Hi"']
+
+# # Non-greedy: প্রতিটি জোড়া " " আলাদাভাবে নেবে
+# print(re.findall(r'".*?"', text))       # Output: ['"Hello"', '"Hi"']
+
+
+
+# 6. Word boundary \b 💫
+
+# import re 
+# text = "A black cat sitting on a scatter mat."
+# print(re.findall(r"cat", text))  # Output: ['cat', 'cat'] (এখানে 'scatter'-এর ভেতরের 'cat'-ও চলে এসেছে!)
+
+#1 \b ব্যবহার করে সার্চ করলে:
+# import re 
+# text = "A black cat sitting on a scatter mat."
+# print(re.findall(r"\bcat\b", text))     # Output: ['cat'] (শুধুমাত্র আলাদা শব্দ 'cat' ম্যাচ হয়েছে)
+
+# (বিভিন্ন পজিশন) \b কীভাবে কাজ করে?
+#1 \bword\b (পুরো শব্দ)
+#2 \bword (শব্দের শুরুতে)
+#3 word\b (শব্দের শেষে)
+# import re
+# text = "cat caterpillar bobcat scatter"
+
+# print(re.findall(r"\bcat", text))   # Output: ['cat', 'cat'] (cat ও caterpillar-এর শুরু)
+# print(re.findall(r"cat\b", text))   # Output: ['cat', 'cat'] (cat ও bobcat-এর শেষ)
+
+# # Non-word Boundary (\B) কী? \b-এর ঠিক উল্টো হলো \B। 
+# # এটি তখনই ম্যাচ করে যখন প্যাটার্নটি কোনো শব্দের সীমানায় থাকে না (অর্থাৎ শব্দের মাঝখানে থাকে)।
+# import re
+# text = "cat scatter bobcat"
+# # এমন 'cat' খুঁজবে যার আগে ও পরে কোনো সীমানা নেই (অর্থাৎ শব্দের একদম ভেতরে)
+# print(re.findall(r"\Bcat\B", text))   # Output: ['cat'] (শুধু 'scatter'-এর ভেতরের অংশটি ম্যাচ হয়েছে)
+
+
+
+# 7. Lookaround = Lookahead এবং Lookbehind Assertions , 💫
+# এগুলোও \b-এর মতোই Zero-width assertion—অর্থাৎ এগুলো কোনো অক্ষর খরচ করে না, কেবল পজিশন চেক করে।
+
+# ১. Lookahead (সামনে কী আছে তা চেক করা)
+
+# ক) Positive Lookahead (?=...)
+# কোনো প্যাটার্নের ঠিক পরে নির্দিষ্ট কিছু থাকলেই কেবল ম্যাচ করবে।
+# import re
+# text = "width: 100px, height: 50em, margin: 20px"
+# # সংখ্যা (\d+) ম্যাচ করবে, যদি তার ঠিক পরে 'px' থাকে
+# pattern = re.compile(r"\d+(?=px)")
+# print(pattern.findall(text))
+
+# # খ) Negative Lookahead (?!...)
+# # কোনো প্যাটার্নের ঠিক পরে নির্দিষ্ট কিছু না থাকলেই কেবল ম্যাচ করবে।
+# import re
+# text = "width: 100px, height: 50em, margin: 20px"
+# # সংখ্যা (\d+) ম্যাচ করবে, যদি তার ঠিক পরে 'px' না থাকে
+# pattern = re.compile(r"\b\d+(?!\d|px)")
+# print(pattern.findall(text))
+
+
+# ২. Lookbehind (পেছনে কী আছে তা চেক করা)
+
+# ক) Positive Lookbehind (?<=...)
+# কোনো প্যাটার্নের ঠিক আগে নির্দিষ্ট কিছু থাকলেই কেবল ম্যাচ করবে।
+# import re
+# text = "Price: $500, Discount: 50, Tax: $25"
+# # সংখ্যা ম্যাচ করবে, যদি তার ঠিক আগে '$' থাকে
+# pattern = re.compile(r"(?<=\$)\d+")
+# print(pattern.findall(text))
+# # Output: ['500', '25']
+
+
+# খ) Negative Lookbehind (?<!...)
+# কোনো প্যাটার্নের ঠিক আগে নির্দিষ্ট কিছু না থাকলেই কেবল ম্যাচ করবে।
+import re
+text = "Price: $500, Discount: 50, Tax: $25"
+# সংখ্যার আগে '$' এবং কোনো ডিজিট না থাকলে ম্যাচ করবে
+pattern = re.compile(r"(?<![\$\d])\d+")
+print(pattern.findall(text))
 
