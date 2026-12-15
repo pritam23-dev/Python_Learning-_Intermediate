@@ -28,6 +28,15 @@
 # \Z	    স্ট্রিংয়ের একদম শেষ	                         স্ট্রিংয়ের একদম শেষ (পরিবর্তন হয় না)
 # ছোট হাতের অক্ষর (\d, \w, \s) যা ম্যাচ করে, বড় হাতের অক্ষর (\D, \W, \S) ঠিক তার উল্টোটা ম্যাচ করে।
 
+#          নাম	             সিনট্যাক্স	                        শর্ত
+# Positive Lookahead	    A(?=B)	            A ম্যাচ করবে, যদি তার পরে B থাকে
+# Negative Lookahead	    A(?!B)	            A ম্যাচ করবে, যদি তার পরে B না থাকে
+# Positive Lookbehind	    (?<=B)A	            A ম্যাচ করবে, যদি তার আগে B থাকে
+# Negative Lookbehind	    (?<!B)A	            A ম্যাচ করবে, যদি তার আগে B না থাকে
+
+#1 \bword\b (পুরো শব্দ)
+#2 \bword (শব্দের শুরুতে)
+#3 word\b (শব্দের শেষে)
 
 
 
@@ -438,8 +447,8 @@
 
 # ১. Lookahead (সামনে কী আছে তা চেক করা)
 
-# ক) Positive Lookahead (?=...)
-# কোনো প্যাটার্নের ঠিক পরে নির্দিষ্ট কিছু থাকলেই কেবল ম্যাচ করবে।
+# # ক) Positive Lookahead (?=...)
+# # কোনো প্যাটার্নের ঠিক পরে নির্দিষ্ট কিছু থাকলেই কেবল ম্যাচ করবে।
 # import re
 # text = "width: 100px, height: 50em, margin: 20px"
 # # সংখ্যা (\d+) ম্যাচ করবে, যদি তার ঠিক পরে 'px' থাকে
@@ -457,8 +466,8 @@
 
 # ২. Lookbehind (পেছনে কী আছে তা চেক করা)
 
-# ক) Positive Lookbehind (?<=...)
-# কোনো প্যাটার্নের ঠিক আগে নির্দিষ্ট কিছু থাকলেই কেবল ম্যাচ করবে।
+# # ক) Positive Lookbehind (?<=...)
+# # কোনো প্যাটার্নের ঠিক আগে নির্দিষ্ট কিছু থাকলেই কেবল ম্যাচ করবে।
 # import re
 # text = "Price: $500, Discount: 50, Tax: $25"
 # # সংখ্যা ম্যাচ করবে, যদি তার ঠিক আগে '$' থাকে
@@ -467,11 +476,41 @@
 # # Output: ['500', '25']
 
 
-# খ) Negative Lookbehind (?<!...)
-# কোনো প্যাটার্নের ঠিক আগে নির্দিষ্ট কিছু না থাকলেই কেবল ম্যাচ করবে।
+# # খ) Negative Lookbehind (?<!...)
+# # কোনো প্যাটার্নের ঠিক আগে নির্দিষ্ট কিছু না থাকলেই কেবল ম্যাচ করবে।
+# import re
+# text = "Price: $500, Discount: 50, Tax: $25"
+# # সংখ্যার আগে '$' এবং কোনো ডিজিট না থাকলে ম্যাচ করবে
+# pattern = re.compile(r"(?<![\$\d])\d+")
+# print(pattern.findall(text))
+
+
+#          নাম	             সিনট্যাক্স	                        শর্ত
+# Positive Lookahead	    A(?=B)	            A ম্যাচ করবে, যদি তার পরে B থাকে
+# Negative Lookahead	    A(?!B)	            A ম্যাচ করবে, যদি তার পরে B না থাকে
+# Positive Lookbehind	    (?<=B)A	            A ম্যাচ করবে, যদি তার আগে B থাকে
+# Negative Lookbehind	    (?<!B)A	            A ম্যাচ করবে, যদি তার আগে B না থাকে
+
+
+
+
+
+
+
+# # problem_1
+# import re
+# text = "Call me at 01712345678 or 01898765432. Invalid: 01234567890, 12345, 017123456789"
+# pattern = re.compile(r"\b01[3-9]\d{8}\b")       # without \b = 017123456789 add hoto
+# print(pattern.findall(text))
+
+
+# problem_2
 import re
-text = "Price: $500, Discount: 50, Tax: $25"
-# সংখ্যার আগে '$' এবং কোনো ডিজিট না থাকলে ম্যাচ করবে
-pattern = re.compile(r"(?<![\$\d])\d+")
-print(pattern.findall(text))
+
+log = "[2026-12-15 23:40:12] ERROR: Database connection failed!"
+
+pattern = re.compile(r"\[(?P<date>\d{4}-\d{2}-\d{2}) (?P<time>\d{2}:\d{2}:\d{2})\] (?:ERROR:) (?P<message>.+)")
+match = pattern.search(log)
+
+print(match.groupdict())
 
