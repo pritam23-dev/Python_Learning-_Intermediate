@@ -490,27 +490,3 @@
 # Negative Lookahead	    A(?!B)	            A ম্যাচ করবে, যদি তার পরে B না থাকে
 # Positive Lookbehind	    (?<=B)A	            A ম্যাচ করবে, যদি তার আগে B থাকে
 # Negative Lookbehind	    (?<!B)A	            A ম্যাচ করবে, যদি তার আগে B না থাকে
-
-
-
-
-
-
-
-# # problem_1
-# import re
-# text = "Call me at 01712345678 or 01898765432. Invalid: 01234567890, 12345, 017123456789"
-# pattern = re.compile(r"\b01[3-9]\d{8}\b")       # without \b = 017123456789 add hoto
-# print(pattern.findall(text))
-
-
-# problem_2
-import re
-
-log = "[2026-12-15 23:40:12] ERROR: Database connection failed!"
-
-pattern = re.compile(r"\[(?P<date>\d{4}-\d{2}-\d{2}) (?P<time>\d{2}:\d{2}:\d{2})\] (?:ERROR:) (?P<message>.+)")
-match = pattern.search(log)
-
-print(match.groupdict())
-

@@ -13,9 +13,116 @@
 # print(match.groupdict())
 
 
-# problem_3
+# # problem_3
+# import re
+# text = "Laptop: ৳85000 (In Stock), Mouse: ৳1200 (Out of Stock), Keyboard: $50 (In Stock), Monitor: ৳22000 (In Stock)"
+# pattern = re.compile(r"(?<=৳)\d+(?= \(In Stock\))")
+# print(pattern.findall(text))
+
+
+# # problem_4
+# import re 
+# text = "Python is is a very very powerful programming language language."
+# pattern = re.compile(r"\b(\w+)\s+\1\b")
+# new_text = re.sub(pattern, r"\1", text)
+# print(new_text)
+
+# import re 
+# text_1 = "Numbers: 11, 23, 44, 58, 99, 10"
+# print(re.findall(r"\b(\d)\1\b", text_1))
+
+
+# # problem_5
+# import re 
+# text = "[INFO] System started -> [WARNING] High memory -> [ERROR] Crash!"
+# pattern = re.compile(r"\[(\w+)\]")
+# print(pattern.findall(text))
+
+
+
+# # MINI PROJECT- log parser
+
+# # ই-কমার্স সার্ভার অ্যাক্সেস ও এরর লগ (Server Log) পার্স করার মিনি প্রজেক্ট, ওয়েব সার্ভারের HTTP অ্যাক্সেস লগ (Server Access Log)।
+# # Q. আমাদের কাছে একটি সার্ভারের কাঁচা (Raw) লগ ডেটা আছে। এখান থেকে শুধুমাত্র ** ব্যর্থ হওয়া রিকোয়েস্টগুলোর 
+# # (যেগুলোর HTTP Status কোড 200 নয়)** গুরুত্বপূর্ণ তথ্যগুলো আলাদা করে একটি পরিষ্কার Python Dictionary লিস্টে সাজাতে হবে।
+# import re
+
+# raw_logs = """
+# 192.168.1.10 - [16/Dec/2026:02:15:01] "GET /api/products HTTP/1.1" 200 1024ms
+# 10.0.0.45 - [16/Dec/2026:02:16:22] "POST /api/login HTTP/1.1" 401 312ms
+# 172.16.0.5 - [16/Dec/2026:02:17:05] "GET /api/checkout HTTP/1.1" 500 2500ms
+# 192.168.1.10 - [16/Dec/2026:02:18:40] "GET /api/profile HTTP/1.1" 200 450ms
+# 103.45.12.88 - [16/Dec/2026:02:20:11] "DELETE /api/user/99 HTTP/1.1" 403 180ms
+# """
+
+# # re.VERBOSE ফ্ল্যাগ ব্যবহার করলে বড় প্যাটার্ন ভেঙে কমেন্টসহ লেখা যায়
+# log_pattern = re.compile(r"""
+#     ^(?P<ip>\d{1,3}(?:\.\d{1,3}){3})   # ১. IP Address (Non-capturing group দিয়ে শেষ ৩ অংশ)
+#     \s+-\s+                            # হাইফেন ও স্পেস ইগনোর করা
+#     \[(?P<timestamp>.*?)\]             # ২. তারিখ ও সময় (Non-greedy)
+#     \s+"                               # ওপেনিং কোটেশন
+#     (?P<method>GET|POST|DELETE|PUT)    # ৩. HTTP মেথড
+#     \s+
+#     (?P<endpoint>\S+)                  # ৪. API Endpoint (স্পেস ছাড়া সব)
+#     \s+HTTP/\d\.\d"\s+                 # HTTP ভার্সন ইগনোর করা
+#     (?P<status>(?!200)\d{3})           # ৫. Negative Lookahead: 200 বাদে বাকি স্ট্যাটাস কোড
+#     \s+
+#     (?P<response_time>\d+)ms$      # ৬. সংখ্যাটি ক্যাপচার করে শেষে ms$ দিয়ে লাইন শেষ
+# """, re.VERBOSE | re.MULTILINE)
+
+# # সব ম্যাচ খুঁজে বের করে ডিকশনারির লিস্ট তৈরি করা
+# failed_requests = [match.groupdict() for match in log_pattern.finditer(raw_logs)]
+
+# # ফলাফল প্রিন্ট করা
+# for item in failed_requests:
+#     print(item)
+
+
+
+# MINI PROJECT- Customer Data Cleaner
 import re
 
+messy_data = """
+Name: Rahim Uddin | Phone: +880 1712-345678 | Email:   RAHIM.UDDIN@GMAIL.COM  
+Name: Karim Mia   | Phone: 8801898765432   | Email: karim_99@yahoo.com
+Name: Fake User   | Phone: 01122334455     | Email: invalid-email.com
+Name: Sumaiya Akter| Phone: 019-1122-3344   | Email:  Sumaiya.Dev@Outlook.com 
+"""
 
+# ধাপ ১: প্রতিটি লাইন থেকে raw ডেটা আলাদা করা (লক্ষ্য করুন: \s* এবং শেষে re.VERBOSE | re.MULTILINE)
+data_pattern = re.compile(r"""
+    ^Name:\s*(?P<name>.*?)\s*\|
+    \s*Phone:\s*(?P<phone>.*?)\s*\|
+    \s*Email:\s*(?P<email>.*?)\s*$
+""", re.VERBOSE | re.MULTILINE)
+
+clean_data = []
+
+# ধাপ ২: প্রতিটি ইউজারের ডেটা পরিষ্কার (Clean) এবং যাচাই (Validate) করা
+for match in data_pattern.finditer(messy_data):
+    info = match.groupdict()
+
+    # ক) ফোন নম্বর ক্লিন করা: সব স্পেস ও হাইফেন মুছে ফেলা
+    phone = re.sub(r"[\s-]", "", info["phone"])
+    # শুরুতে +880 বা 880 থাকলে বদলে 0 বসানো
+    phone = re.sub(r"^(?:\+880|880)", "0", phone)
+    
+    # খ) ইমেইল ক্লিন করা (ছোট হাতের অক্ষরে আনা)
+    email = info["email"].lower()
+    
+    # গ) ভ্যালিডেশন চেক: ফোন নম্বর ও ইমেইল দুটোই সঠিক কি না
+    is_valid_phone = re.match(r"^01[3-9]\d{8}$", phone)
+    is_valid_email = re.match(r"^[\w.-]+@[\w.-]+\.\w+$", email)
+    
+    if is_valid_phone and is_valid_email:
+        clean_data.append({
+            "name": info["name"],
+            "phone": phone,
+            "email": email
+        })
+
+# ফলাফল প্রিন্ট করা
+for item in clean_data:
+    print(item)
 
 
